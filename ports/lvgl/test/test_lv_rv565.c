@@ -65,6 +65,16 @@ static void restart_ready_cb(lv_event_t * e)
     lv_rv565_restart(lv_event_get_current_target(e));
 }
 
+/* Asks for two more passes from the first LV_EVENT_READY only. */
+static int more_loops_in_ready;
+
+static void more_loops_ready_cb(lv_event_t * e)
+{
+    if(!more_loops_in_ready) return;
+    more_loops_in_ready = 0;
+    lv_rv565_set_loop_count(lv_event_get_current_target(e), 2);
+}
+
 /* Areas invalidated outside a refresh: LVGL also sends LV_EVENT_INVALIDATE_AREA
  * while refreshing, to let the display round the draw buffer's height. */
 static int refreshing;
@@ -411,6 +421,28 @@ static void test_restart_in_ready(const char * dir)
     if(failures == before) printf("  ok restart from LV_EVENT_READY\n");
 }
 
+/* lv_rv565_set_loop_count() from the READY handler of the last pass keeps the
+ * clip playing for that many more passes. */
+static void test_loop_count_in_ready(const char * dir)
+{
+    char fspath[600];
+    snprintf(fspath, sizeof(fspath), "A:%s/v7/rgb565le_zlib_partial_k5.rv565", dir);
+    lv_obj_t * o = new_player();
+    lv_obj_add_event_cb(o, more_loops_ready_cb, LV_EVENT_READY, NULL);
+    lv_rv565_set_src(o, fspath);
+    lv_rv565_set_loop_count(o, 1);
+    refresh();
+    uint32_t frames = lv_rv565_get_frame_count(o);
+    int before = failures;
+    more_loops_in_ready = 1;
+    for(uint32_t i = 0; i < 3 * frames + 10; i++) { tick_ms += 90; refresh(); }
+    CHECK(ready_events == 3, "loop count in READY: %d READY events, wanted 3", ready_events);
+    CHECK(lv_rv565_get_frame(o) == frames - 1, "loop count in READY: stopped on frame %u, wanted %u",
+          (unsigned) lv_rv565_get_frame(o), (unsigned) frames - 1);
+    lv_obj_delete(o);
+    if(failures == before) printf("  ok loop count from LV_EVENT_READY\n");
+}
+
 int main(int argc, char ** argv)
 {
     if(argc < 3) {
@@ -433,6 +465,7 @@ int main(int argc, char ** argv)
     for(int i = 2; i < argc; i++) test_clip(argv[i]);
     test_loop_pause_file(argv[1]);
     test_restart_in_ready(argv[1]);
+    test_loop_count_in_ready(argv[1]);
 
     printf(failures ? "%d FAILED\n" : "all passed\n", failures);
     return failures ? 1 : 0;

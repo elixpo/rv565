@@ -16,6 +16,8 @@ All notable changes to RV565 are listed here. The project follows
   count is settled before the event is sent, and it stays 1 after the last
   pass (it used to drop to 0, which means "for ever", so a later restart
   looped for ever). The same bug was found and fixed in LVGL's `lv_gif`.
+  `lv_rv565_set_loop_count()` from that handler keeps the clip playing for
+  the new number of passes.
 - Python encoder: frames with lines wider than 65535 bytes (for example,
   more than 32767 px of `rgb565be`) no longer fail with a `struct.error`
   when the changed range can't fit a region delta's 16-bit `x0`/`xw`
