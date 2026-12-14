@@ -5,6 +5,11 @@ All notable changes to RV565 are listed here. The project follows
 
 ## Unreleased
 
+- Python encoder: if NumPy is installed, the partial and region delta
+  searches use it to find changed columns, XOR candidate shifts and count
+  the remaining bytes, about twice as fast on film and UI clips. The output
+  is byte-identical to the pure-Python path, which is still used without
+  NumPy (#64, by @imshah-id).
 - LVGL widget: `lv_rv565_set_auto_pause_invisible()` holds the current
   frame while the widget can't be seen (hidden, scrolled or clipped out of
   view) and carries on from it when it can, without catching up on the time
