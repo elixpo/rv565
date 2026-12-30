@@ -58,7 +58,11 @@ frames[0].save("out.rv565", save_all=True, append_images=frames[1:], fps=24)
 ```
 
 Any image sequence Pillow can open (GIF, APNG, WebP) can be saved as RV565 the
-same way; colours are reduced to RGB565.
+same way; colours are reduced to RGB565. RV565 has a constant frame rate.
+An explicit `fps` overrides `duration` (milliseconds). Otherwise a positive
+duration (the first item of a list or tuple) determines the frame rate, while
+zero, `None` and an empty sequence use the image's source fps or 24 by default.
+Negative or non-finite durations are rejected.
 
 ## License
 

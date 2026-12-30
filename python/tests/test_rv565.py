@@ -272,6 +272,50 @@ class PillowTests(unittest.TestCase):
         frames[0].save(buf, format="RV565", save_all=True, append_images=frames[1:], duration=100)
         self.assertEqual(rv565.open(buf.getvalue()).fps, 10)
 
+    def test_save_missing_duration_uses_default_fps(self):
+        for duration in (0, [0, 100], (0, 100), [], (), None):
+            with self.subTest(duration=duration):
+                im = Image.new("RGB", (8, 8), "red")
+                buf = io.BytesIO()
+                im.save(buf, format="RV565", duration=duration)
+                clip = rv565.open(buf.getvalue())
+                self.assertEqual((clip.fps, len(clip)), (24, 1))
+
+    def test_save_missing_duration_preserves_source_fps(self):
+        im = Image.new("RGB", (8, 8), "red")
+        im.info["fps"] = 12
+        for duration in (0, [], None):
+            with self.subTest(duration=duration):
+                buf = io.BytesIO()
+                im.save(buf, format="RV565", duration=duration)
+                self.assertEqual(rv565.open(buf.getvalue()).fps, 12)
+
+    def test_save_duration_sequence_and_explicit_fps(self):
+        im = Image.new("RGB", (8, 8), "red")
+        for duration, expected in (([100, 50], 10), ((50, 100), 20),
+                                   (1, 60), (1e-320, 60), (2000, 1), (10**400, 1)):
+            with self.subTest(duration=duration):
+                buf = io.BytesIO()
+                im.save(buf, format="RV565", duration=duration)
+                self.assertEqual(rv565.open(buf.getvalue()).fps, expected)
+        buf = io.BytesIO()
+        im.save(buf, format="RV565", save_all=True,
+                append_images=[Image.new("RGB", (8, 8), "blue")], duration=[0, 100])
+        clip = rv565.open(buf.getvalue())
+        self.assertEqual((clip.fps, len(clip)), (24, 2))
+        for duration in (0, [], None, 100, -1):
+            with self.subTest(override=duration):
+                buf = io.BytesIO()
+                im.save(buf, format="RV565", duration=duration, fps=30)
+                self.assertEqual(rv565.open(buf.getvalue()).fps, 30)
+
+    def test_save_invalid_duration(self):
+        for duration in (-1, [float("nan")], float("inf"), "100"):
+            with self.subTest(duration=duration):
+                im = Image.new("RGB", (8, 8), "red")
+                with self.assertRaisesRegex(ValueError, "duration.*non-negative"):
+                    im.save(io.BytesIO(), format="RV565", duration=duration)
+
 
 if __name__ == "__main__":
     unittest.main()
