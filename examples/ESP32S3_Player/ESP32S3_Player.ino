@@ -13,7 +13,7 @@
 #error "This example is for ESP32 boards; see Pico2_Player for RP2350."
 #endif
 
-#include <RV565.h>
+#include <RV565_Arduino.h>
 #include "driver/spi_master.h"
 #include "esp_heap_caps.h"
 #include "clip.h"

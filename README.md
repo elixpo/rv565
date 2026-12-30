@@ -181,10 +181,15 @@ python3 tools/rv565.py encode input.mp4 old.rv565 --v6   # for players older tha
 python3 tools/rv565.py c-array clip.rv565 clip.h   # for Arduino sketches
 ```
 
-Play it (ESP32-S3; see `examples/` and `examples_idf/` for complete code):
+Play it (ESP32-S3; see `examples/` and `examples_idf/` for complete code).
+
+Arduino sketches should include `RV565_Arduino.h` rather than the former
+`RV565.h` umbrella header. This avoids a filename collision with the portable
+C header `rv565.h` on case-insensitive filesystems. The portable header name
+and API are unchanged:
 
 ```c
-#include <RV565.h>
+#include <RV565_Arduino.h>
 
 rv565_clip_t clip;
 static uint32_t frame_index[1024];

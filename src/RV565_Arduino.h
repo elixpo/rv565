@@ -1,4 +1,4 @@
-/* Arduino entry point: #include <RV565.h> pulls in the core, the player and
+/* Arduino entry point: #include <RV565_Arduino.h> pulls in the core, the player and
  * the port for the current board (ESP32 or RP2040/RP2350). */
 #ifndef RV565_ARDUINO_H
 #define RV565_ARDUINO_H
