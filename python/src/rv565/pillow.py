@@ -12,13 +12,17 @@
 
 Frames decode to mode "RGB", whatever the clip's pixel format. Saving
 converts to ``pixel_format`` (default "rgb565be", so colours keep 5-6-5 bits;
-any of rv565.PIXEL_FORMATS works). ``fps`` (1-60) defaults to 24, or is taken
-from ``duration`` (ms) if given; ``level`` sets the zlib level (default 1);
+any of rv565.PIXEL_FORMATS works). Explicit ``fps`` (1-60) takes precedence.
+Otherwise a positive ``duration`` (ms; first entry of a list or tuple) gives
+the constant frame rate; zero, None or an empty sequence uses the source
+image's fps or 24 by default. ``level`` sets the zlib level (default 1);
 ``codec`` ("zlib" or "stored") and ``keyframe_interval`` (1-255) are passed to
 rv565.write.
 """
 
+import math
 from array import array
+from numbers import Real
 
 from PIL import Image, ImageFile
 
@@ -86,13 +90,25 @@ def _frames(im, append_images):
 def _fps(info, encoderinfo):
     if "fps" in encoderinfo:
         fps = encoderinfo["fps"]
-    elif "duration" in encoderinfo:
-        duration = encoderinfo["duration"]
-        if isinstance(duration, (list, tuple)):
-            duration = duration[0]
-        fps = round(1000.0 / duration)
     else:
-        fps = info.get("fps", 24)
+        duration = encoderinfo.get("duration")
+        if isinstance(duration, (list, tuple)):
+            duration = duration[0] if duration else None
+        # Pillow can supply a zero delay. RV565 needs a positive constant
+        # frame rate, so fall back to the source fps (or the default).
+        if duration is None:
+            fps = info.get("fps", 24)
+        elif not isinstance(duration, Real) or not 0 <= duration < math.inf:
+            raise ValueError("duration must be a finite non-negative number of milliseconds")
+        elif duration == 0:
+            fps = info.get("fps", 24)
+        elif duration <= 1000.0 / MAX_FPS:
+            # Avoid overflowing the reciprocal for very small positive delays.
+            fps = MAX_FPS
+        elif duration >= 1000:
+            fps = 1
+        else:
+            fps = round(1000.0 / duration)
     return max(1, min(MAX_FPS, int(fps)))
 
 
