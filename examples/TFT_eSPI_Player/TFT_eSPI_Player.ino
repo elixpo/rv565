@@ -25,7 +25,7 @@
 #error "This example is for ESP32 boards."
 #endif
 
-#include <RV565.h>
+#include <RV565_Arduino.h>
 #include <TFT_eSPI.h>
 #include "esp_heap_caps.h"
 #include "clip.h"

@@ -13,7 +13,7 @@
 #error "This example is for RP2040/RP2350 boards with the Arduino-Pico core."
 #endif
 
-#include <RV565.h>
+#include <RV565_Arduino.h>
 #include "clip.h"
 
 // SPI0 on GP18/GP19; adjust to your wiring.

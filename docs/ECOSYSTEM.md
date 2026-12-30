@@ -51,7 +51,7 @@ subset.
 
 ### 2. Arduino
 
-- [x] `library.properties` (`architectures=esp32,rp2040`), `src/RV565.h` entry point.
+- [x] `library.properties` (`architectures=esp32,rp2040`), `src/RV565_Arduino.h` entry point.
 - [x] `examples/ESP32S3_Player` compiles locally with Arduino-ESP32 3.3.8.
 - [x] `examples/Pico2_Player` (compiled in CI).
 - [x] Confirm the name *RV565* is free in the Library Manager index.

@@ -15,7 +15,7 @@
 
 #define LGFX_USE_V1
 #include <LovyanGFX.hpp>
-#include <RV565.h>
+#include <RV565_Arduino.h>
 #include "esp_heap_caps.h"
 #include "clip.h"
 

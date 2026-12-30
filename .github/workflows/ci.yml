@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Check Arduino header paths
+        run: python3 -I tools/check_header_paths.py
       - name: Version numbers agree
         run: python3 -I tools/check_version.py
       - name: Conformance vectors match their generator
